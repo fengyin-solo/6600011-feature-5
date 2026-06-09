@@ -32,6 +32,25 @@ const ScoreBar: React.FC<{ label: string; value: number; color: string; icon: st
   );
 };
 
+const STATE_INFO: Record<string, { description: string; suggestions: string[] }> = {
+  focused: {
+    description: '大脑处于高度集中注意力的状态，β波活跃，思维敏捷，适合处理需要深度思考的任务。',
+    suggestions: ['进行深度学习或阅读复杂资料', '解决需要逻辑推理的问题', '完成高优先级的脑力工作', '利用专注窗口攻克难题'],
+  },
+  relaxed: {
+    description: '大脑处于平静放松的状态，α波占主导，压力水平较低，是恢复精力的理想状态。',
+    suggestions: ['进行创意头脑风暴或自由联想', '尝试冥想或深呼吸练习', '轻松阅读或聆听音乐', '整理思路、规划下一步工作'],
+  },
+  fatigued: {
+    description: '大脑出现疲劳信号，θ波增强，注意力开始下降，继续高强度工作可能导致效率降低。',
+    suggestions: ['暂停当前任务，起身活动5-10分钟', '做几次深呼吸或短时间冥想', '补充水分或适当进食', '切换到低认知负荷的活动'],
+  },
+  neutral: {
+    description: '大脑处于中性平稳状态，各脑波频段较为均衡，既不高度兴奋也不明显疲劳。',
+    suggestions: ['进行一般性的日常工作', '保持规律的作息节奏', '适时关注自身状态变化', '可选择适当挑战提升专注度'],
+  },
+};
+
 export const BrainStateDashboard: React.FC = () => {
   const { brainState, selectedChannel, playbackMode, activeRecording, playbackState } = useEEGStore();
   const channelName = CHANNEL_NAMES[selectedChannel] || selectedChannel;
@@ -127,6 +146,34 @@ export const BrainStateDashboard: React.FC = () => {
       <ScoreBar label="专注度" value={brainState.focus} color="#1976d2" icon="🎯" />
       <ScoreBar label="放松度" value={brainState.relaxation} color="#388e3c" icon="🍃" />
       <ScoreBar label="疲劳度" value={brainState.fatigue} color="#d32f2f" icon="😴" />
+
+      {(() => {
+        const info = STATE_INFO[brainState.status];
+        if (!info) return null;
+        return (
+          <div style={{
+            marginTop: '18px',
+            padding: '14px 16px',
+            borderRadius: '10px',
+            background: `linear-gradient(135deg, ${brainState.statusColor}0a, ${brainState.statusColor}04)`,
+            border: `1px solid ${brainState.statusColor}30`,
+          }}>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: brainState.statusColor, marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span>💡</span>
+              状态说明
+            </div>
+            <div style={{ fontSize: '12px', color: '#444', lineHeight: 1.7, marginBottom: '10px' }}>
+              {info.description}
+            </div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: '#555', marginBottom: '6px' }}>建议：</div>
+            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#555', lineHeight: 1.8 }}>
+              {info.suggestions.map((s, i) => (
+                <li key={i}>{s}</li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
 
       <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #eee', fontSize: '11px', color: '#999', textAlign: 'right' }}>
         最后更新: {new Date(brainState.timestamp).toLocaleTimeString()}
